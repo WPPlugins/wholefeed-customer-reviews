@@ -1,0 +1,39 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wholefeed/reviews",
+	"version": "4.0.0",
+	"title": "Reviews",
+	"category": "widgets",
+	"icon": "star-filled",
+	"description": "Your customer reviews as a grid, list or carousel, with an honest summary header. Settings left at \"Default\" follow Reviews → Display Settings.",
+	"keywords": [ "reviews", "testimonials", "rating", "stars" ],
+	"textdomain": "wholefeed-customer-reviews",
+	"attributes": {
+		"layout": { "type": "string", "default": "" },
+		"columns": { "type": "number", "default": 0 },
+		"limit": { "type": "number", "default": -1 },
+		"showMore": { "type": "string", "default": "" },
+		"order": { "type": "string", "default": "" },
+		"source": { "type": "string", "default": "" },
+		"showHeader": { "type": "string", "default": "" },
+		"title": { "type": "string", "default": "" },
+		"showButtons": { "type": "string", "default": "" },
+		"category": { "type": "string", "default": "" },
+		"paginate": { "type": "number", "default": 0 },
+		"autoplay": { "type": "number", "default": -1 },
+		"scheme": { "type": "string", "default": "" },
+		"cardStyle": { "type": "string", "default": "" },
+		"summaryPosition": { "type": "string", "default": "" },
+		"summaryAlign": { "type": "string", "default": "" },
+		"cardAlign": { "type": "string", "default": "" },
+		"density": { "type": "string", "default": "" }
+	},
+	"supports": {
+		"align": [ "wide", "full" ],
+		"anchor": true,
+		"html": false
+	},
+	"editorScript": "file:./block.js",
+	"editorStyle": "wholefeed-style"
+}

@@ -1,0 +1,959 @@
+/*
+ * Wholefeed Customer Reviews front-end styles.
+ *
+ * Everything is scoped under .if-reviews-wrap. Colours and the corner
+ * radius come from CSS variables that the plugin injects from
+ * Reviews → Display Settings; the values here are only fallbacks.
+ */
+
+.if-reviews-wrap {
+  /* Font sizes are multiples of this: 1px, or more when the visitor has
+     set a larger default text size in their browser. Themes that shrink
+     the root font size (62.5%) still get 1px, so text never gets smaller. */
+  --if-px: max(1px, 0.0625rem);
+  --if-gap: 20px;
+  --if-card-pad: 20px 22px;
+  --if-avatar-size: 42px;
+  box-sizing: border-box;
+}
+
+.if-reviews-wrap *,
+.if-reviews-wrap *::before,
+.if-reviews-wrap *::after {
+  box-sizing: inherit;
+}
+
+/* Visually hidden, still read by screen readers. */
+.if-sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ------------------------------------------------------------------
+ * Summary header
+ * ---------------------------------------------------------------- */
+
+.if-reviews-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.if-header-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: inherit; /* Sits on the page, not a card: follow the page's text colour. */
+}
+
+.if-header-icon .if-source-icon {
+  width: 36px;
+  height: 36px;
+}
+
+.if-reviews-title {
+  margin: 0 0 2px;
+  font-size: calc(14 * var(--if-px, 1px) * var(--if-text-scale, 1));
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.if-reviews-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.if-reviews-score {
+  font-size: calc(26 * var(--if-px, 1px) * var(--if-text-scale, 1));
+  font-weight: 700;
+  line-height: 1;
+}
+
+.if-reviews-meta {
+  margin: 4px 0 0;
+  color: inherit; /* On the page background, so the page's text colour reads on light and dark themes. */
+  font-size: calc(13 * var(--if-px, 1px) * var(--if-text-scale, 1));
+}
+
+/* ------------------------------------------------------------------
+ * Stars (fractional fill: 4.8 → 96% coloured)
+ * ---------------------------------------------------------------- */
+
+.if-stars {
+  position: relative;
+  display: inline-block;
+  font-size: calc(18 * var(--if-px, 1px) * var(--if-text-scale, 1));
+  line-height: 1;
+  letter-spacing: 2px;
+  white-space: nowrap;
+  color: rgba(128, 128, 128, 0.3);
+}
+
+.if-stars-base {
+  display: inline-block;
+}
+
+.if-stars-fill {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0; /* Fills from the right in right-to-left languages. */
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--if-star-color, var(--if-accent-color, #f5a623));
+}
+
+.if-stars-small {
+  font-size: calc(14 * var(--if-px, 1px) * var(--if-text-scale, 1));
+}
+
+/* ------------------------------------------------------------------
+ * Card container: grid (default)
+ * ---------------------------------------------------------------- */
+
+.if-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--if-gap);
+}
+
+.if-columns-1 .if-cards { grid-template-columns: minmax(0, 1fr); }
+.if-columns-2 .if-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.if-columns-3 .if-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.if-columns-4 .if-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* Columns follow the width the widget actually has, so a three-column
+   grid in a narrow sidebar or column drops to two or one. */
+.if-layout-grid .if-cards-outer {
+  container-type: inline-size;
+}
+
+@container (max-width: 600px) {
+  .if-layout-grid .if-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .if-layout-grid.if-columns-1 .if-cards { grid-template-columns: minmax(0, 1fr); }
+}
+
+@container (max-width: 420px) {
+  .if-layout-grid .if-cards { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Browsers without container queries: go by the screen width instead. */
+@supports not (container-type: inline-size) {
+  @media (max-width: 900px) {
+    .if-layout-grid .if-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .if-layout-grid.if-columns-1 .if-cards { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  @media (max-width: 600px) {
+    .if-layout-grid .if-cards { grid-template-columns: minmax(0, 1fr); }
+  }
+}
+
+/* ------------------------------------------------------------------
+ * List layout
+ * ---------------------------------------------------------------- */
+
+.if-layout-list .if-cards {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.if-layout-list .if-review-card {
+  padding: var(--if-list-pad, 22px 26px);
+}
+
+.if-layout-list .if-review-text {
+  font-size: calc(15 * var(--if-px, 1px) * var(--if-text-scale, 1));
+}
+
+/* ------------------------------------------------------------------
+ * Carousel layout
+ * ---------------------------------------------------------------- */
+
+.if-layout-carousel .if-cards-outer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.if-layout-carousel .if-cards {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: var(--if-gap);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain; /* Swiping past the end doesn't go back a page. */
+  touch-action: manipulation;
+  padding: 4px 2px 12px;
+  scroll-padding-inline: 2px; /* Snap the first card to the very start, not 2px in. */
+  scrollbar-width: none;
+}
+
+.if-layout-carousel .if-cards::-webkit-scrollbar {
+  display: none;
+}
+
+.if-layout-carousel .if-cards:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: var(--if-border-radius, 14px);
+}
+
+.if-layout-carousel .if-review-card {
+  flex: 0 0 320px;
+  max-width: 85%;
+  scroll-snap-align: start;
+}
+
+.if-carousel-btn {
+  display: none;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--if-border-color, #d6d6d6);
+  border-radius: 50%;
+  background: var(--if-card-bg-color, #fff);
+  color: var(--if-text-color, #4b5563);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+  cursor: pointer;
+  transition: border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.if-carousel-scrollable .if-carousel-btn {
+  display: inline-flex;
+}
+
+.if-carousel-btn:hover:not(:disabled),
+.if-carousel-btn:focus-visible {
+  border-color: var(--if-accent-color, #f5a623);
+}
+
+/* Focus rings use the text colour: the accent (often a light gold) is too
+   faint against white to show keyboard focus. */
+.if-carousel-btn:focus-visible,
+.if-show-more:focus-visible,
+.if-read-more:focus-visible,
+.if-review-link a:focus-visible,
+.if-cta-button:focus-visible,
+.if-pagination a.page-numbers:focus-visible {
+  outline: 2px solid var(--if-text-color, #4b5563);
+  outline-offset: 2px;
+}
+
+.if-carousel-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.if-carousel-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (max-width: 600px) and (pointer: coarse) {
+  /* Swiping is natural on touch screens; give the cards the full width.
+     Mouse users in a narrow or zoomed window keep the buttons. The pause
+     button stays, so autoplay can always be stopped. */
+  .if-carousel-prev,
+  .if-carousel-next { display: none !important; }
+}
+
+/* ------------------------------------------------------------------
+ * Review card
+ * ---------------------------------------------------------------- */
+
+.if-review-card {
+  min-width: 0;
+  color: var(--if-text-color, #4b5563); /* The card sets its own background, so it sets its own text colour too. */
+  background: var(--if-card-bg-color, #fff);
+  border: 1px solid var(--if-border-color, #d6d6d6);
+  border-radius: var(--if-border-radius, 14px);
+  padding: var(--if-card-pad, 20px 22px);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.if-review-card:focus {
+  outline: none;
+}
+
+.if-review-card:focus-visible {
+  outline: 2px solid var(--if-text-color, #4b5563);
+  outline-offset: 2px;
+}
+
+.if-review-card[hidden] {
+  display: none;
+}
+
+.if-card-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+/* Default avatar; per-card colours are injected from the settings palette. */
+.if-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--if-avatar-size, 42px);
+  height: var(--if-avatar-size, 42px);
+  border-radius: 50%;
+  font-weight: 600;
+  font-size: calc(14 * var(--if-px, 1px) * var(--if-text-scale, 1));
+  color: #fff;
+  background: linear-gradient(135deg, #4285f4, #1a73e8);
+}
+
+.if-card-meta {
+  min-width: 0;
+}
+
+.if-reviewer-name {
+  margin: 0;
+  font-weight: 600;
+  font-size: calc(14 * var(--if-px, 1px) * var(--if-text-scale, 1));
+  line-height: 1.3;
+}
+
+.if-review-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  margin: 2px 0 0;
+  font-size: calc(12 * var(--if-px, 1px) * var(--if-text-scale, 1));
+  color: var(--if-meta-color, #5f6368);
+}
+
+.if-source-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.if-review-date-text + .if-source-badge::before {
+  content: "·";
+  margin-inline-end: 2px;
+}
+
+.if-source-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.if-card-stars {
+  margin-bottom: 8px;
+}
+
+.if-review-text {
+  margin: 0;
+  font-size: calc(14 * var(--if-px, 1px) * var(--if-text-scale, 1));
+  line-height: 1.65;
+  color: var(--if-text-color, #4b5563);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  text-wrap: pretty; /* After white-space, which reset text-wrap in older Chrome. */
+}
+
+/* "Read more" inside a long review. Where the script can, the rest is
+   hidden="until-found" so the browser's find in page still reaches it;
+   that needs a box the browser can hide, not display: none. */
+.if-text-rest[hidden]:not([hidden="until-found"]),
+.if-text-ellipsis[hidden] {
+  display: none;
+}
+
+.if-text-rest[hidden="until-found"] {
+  display: inline-block !important;
+}
+
+.if-read-more {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--if-meta-color, #6b7280);
+  font: inherit;
+  font-size: calc(13 * var(--if-px, 1px) * var(--if-text-scale, 1));
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.if-read-more:hover,
+.if-read-more:focus-visible {
+  color: var(--if-text-color, #4b5563);
+}
+
+/* Link to the original review */
+.if-review-link {
+  margin: 10px 0 0;
+  font-size: calc(13 * var(--if-px, 1px) * var(--if-text-scale, 1));
+}
+
+.if-review-link a {
+  color: var(--if-meta-color, #6b7280);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.if-review-link a:hover,
+.if-review-link a:focus-visible {
+  color: var(--if-text-color, #4b5563);
+}
+
+/* ------------------------------------------------------------------
+ * "Show more" button
+ * ---------------------------------------------------------------- */
+
+.if-show-more-wrap {
+  margin: 24px 0 0;
+  text-align: center;
+}
+
+.if-show-more {
+  display: inline-block;
+  padding: 10px 22px;
+  border: 1px solid var(--if-border-color, #d6d6d6);
+  border-radius: 999px;
+  background: var(--if-card-bg-color, #fff);
+  color: var(--if-text-color, #4b5563);
+  font: inherit;
+  font-size: calc(14 * var(--if-px, 1px) * var(--if-text-scale, 1));
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.if-show-more[aria-disabled="true"] {
+  cursor: progress;
+}
+
+.if-show-more:hover,
+.if-show-more:focus-visible {
+  border-color: var(--if-accent-color, #f5a623);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+/* ------------------------------------------------------------------
+ * Carousel autoplay pause / resume button
+ * ---------------------------------------------------------------- */
+
+.if-carousel-pause .if-icon-play {
+  display: none;
+}
+
+.if-autoplay-paused .if-carousel-pause .if-icon-play {
+  display: block;
+}
+
+.if-autoplay-paused .if-carousel-pause .if-icon-pause {
+  display: none;
+}
+
+/* ------------------------------------------------------------------
+ * Featured review ([if_review] / Featured Review block)
+ * ---------------------------------------------------------------- */
+
+.if-featured .if-featured-card {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 28px 32px;
+}
+
+.if-featured .if-featured-card .if-avatar {
+  width: 52px;
+  height: 52px;
+  font-size: calc(17 * var(--if-px, 1px) * var(--if-text-scale, 1));
+}
+
+.if-featured .if-featured-card .if-review-text {
+  font-size: calc(17 * var(--if-px, 1px) * var(--if-text-scale, 1));
+  line-height: 1.7;
+}
+
+/* ------------------------------------------------------------------
+ * Inline rating badge ([if_reviews_rating] / Rating Badge block)
+ * ---------------------------------------------------------------- */
+
+.if-rating-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: calc(15 * var(--if-px, 1px) * var(--if-text-scale, 1));
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.if-rating-badge .if-stars {
+  font-size: calc(16 * var(--if-px, 1px) * var(--if-text-scale, 1));
+}
+
+.if-rating-count {
+  font-size: calc(14 * var(--if-px, 1px) * var(--if-text-scale, 1));
+  font-weight: 400;
+  color: inherit; /* On the page background: follow the page's text colour. */
+}
+
+.if-rating-count .if-rating-value {
+  font-size: calc(15 * var(--if-px, 1px) * var(--if-text-scale, 1));
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------------
+ * Pagination
+ * ---------------------------------------------------------------- */
+
+.if-pagination {
+  margin: 24px 0 0;
+}
+
+.if-pagination ul.page-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.if-pagination ul.page-numbers li {
+  margin: 0;
+}
+
+.if-pagination a.page-numbers,
+.if-pagination span.page-numbers {
+  display: inline-block;
+  min-width: 38px;
+  padding: 8px 12px;
+  border: 1px solid var(--if-border-color, #d6d6d6);
+  border-radius: 999px;
+  background: var(--if-card-bg-color, #fff);
+  color: var(--if-text-color, #4b5563);
+  font-size: calc(14 * var(--if-px, 1px) * var(--if-text-scale, 1));
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  transition: border-color 0.2s ease;
+}
+
+.if-pagination a.page-numbers:hover,
+.if-pagination a.page-numbers:focus-visible {
+  border-color: var(--if-accent-color, #f5a623);
+  color: var(--if-text-color, #4b5563);
+}
+
+.if-pagination .page-numbers.current {
+  border-color: var(--if-accent-color, #f5a623);
+  background: var(--if-accent-color, #f5a623);
+  color: var(--if-accent-contrast, #1f2937); /* Light or dark, whichever reads on the accent. */
+}
+
+.if-pagination .page-numbers.dots {
+  border: 0;
+  background: none;
+}
+
+/* ------------------------------------------------------------------
+ * "Leave us a review" buttons
+ * ---------------------------------------------------------------- */
+
+.if-review-cta {
+  margin: 28px 0 0;
+  text-align: center;
+}
+
+.if-buttons-only .if-review-cta {
+  margin-top: 0;
+}
+
+.if-cta-heading {
+  margin: 0 0 12px;
+  text-wrap: balance;
+  font-size: calc(15 * var(--if-px, 1px) * var(--if-text-scale, 1));
+  font-weight: 600;
+}
+
+.if-cta-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.if-cta-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid var(--if-border-color, #d6d6d6);
+  border-radius: 999px;
+  background: var(--if-card-bg-color, #fff);
+  color: var(--if-text-color, #4b5563);
+  font-size: calc(14 * var(--if-px, 1px) * var(--if-text-scale, 1));
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.if-cta-button:hover,
+.if-cta-button:focus-visible {
+  border-color: var(--if-accent-color, #f5a623);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  transform: translateY(-1px);
+  color: var(--if-text-color, #4b5563);
+  text-decoration: none;
+}
+
+.if-cta-button .if-source-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--if-meta-color, #6b7280);
+}
+
+/* ------------------------------------------------------------------
+ * Motion preferences
+ * ---------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .if-review-card,
+  .if-carousel-btn,
+  .if-show-more,
+  .if-cta-button {
+    transition: none;
+  }
+
+  .if-cta-button:hover {
+    transform: none;
+  }
+
+  .if-layout-carousel .if-cards {
+    scroll-behavior: auto;
+  }
+}
+
+/* ------------------------------------------------------------------
+ * Appearance options (Reviews → Display Settings → Appearance, or the
+ * scheme / card_style / density shortcode attributes)
+ * ---------------------------------------------------------------- */
+
+/* Colour scheme: match my theme. No colours of its own: text follows the
+   page, cards are a faint tint of the page's text colour over whatever is
+   behind them, so light, dark and any theme switch are followed instantly.
+   Two classes beat the settings' one-class rule. */
+.if-reviews-wrap.if-scheme-theme {
+  --if-card-bg-color: color-mix(in srgb, currentColor 5%, transparent);
+  --if-border-color: color-mix(in srgb, currentColor 16%, transparent);
+  --if-text-color: currentColor;
+  /* 90% keeps dates and links softer than the review text while still
+     reaching 4.5:1 for small text on typical themes (72% fell short on
+     mid-grey body text). */
+  --if-meta-color: color-mix(in srgb, currentColor 90%, transparent);
+}
+
+/* Browsers without color-mix(): neutral greys that sit on light or dark. */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  .if-reviews-wrap.if-scheme-theme {
+    --if-card-bg-color: rgba(128, 128, 128, 0.08);
+    --if-border-color: rgba(128, 128, 128, 0.3);
+    --if-meta-color: currentColor;
+  }
+}
+
+.if-scheme-theme .if-review-card,
+.if-scheme-theme .if-show-more,
+.if-scheme-theme .if-cta-button,
+.if-scheme-theme .if-carousel-btn {
+  box-shadow: none;
+}
+
+/* Colour scheme: dark. These are the defaults; the dark card colours in
+   the settings are printed after this file and replace them. */
+.if-reviews-wrap.if-scheme-dark {
+  --if-card-bg-color: #1c1c1c;
+  --if-border-color: #333333;
+  --if-text-color: #e8e8e8;
+  --if-meta-color: #a6a6a6;
+}
+
+.if-scheme-dark .if-review-card,
+.if-scheme-dark .if-show-more,
+.if-scheme-dark .if-cta-button,
+.if-scheme-dark .if-carousel-btn {
+  box-shadow: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .if-reviews-wrap.if-scheme-auto {
+    --if-card-bg-color: #1c1c1c;
+    --if-border-color: #333333;
+    --if-text-color: #e8e8e8;
+    --if-meta-color: #a6a6a6;
+  }
+
+  .if-scheme-auto .if-review-card,
+  .if-scheme-auto .if-show-more,
+  .if-scheme-auto .if-cta-button,
+  .if-scheme-auto .if-carousel-btn {
+    box-shadow: none;
+  }
+}
+
+/* Card styles. */
+.if-card-outlined .if-review-card {
+  box-shadow: none;
+  border-width: 1.5px;
+}
+
+.if-card-flat .if-review-card {
+  box-shadow: none;
+  border-color: transparent;
+}
+
+.if-card-minimal .if-review-card {
+  padding-inline: 0;
+  border: 0;
+  border-bottom: 1px solid var(--if-border-color, #d6d6d6);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit; /* No card background, so follow the page's text colour. */
+}
+
+.if-card-minimal .if-review-text {
+  color: inherit;
+}
+
+.if-card-minimal.if-layout-carousel .if-review-card {
+  border-bottom: 0;
+  border-inline-end: 1px solid var(--if-border-color, #d6d6d6);
+  padding-inline-end: var(--if-gap);
+}
+
+/* Optional hover lift. */
+.if-hover-lift .if-review-card {
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.if-hover-lift .if-review-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
+}
+
+/* Spacing. */
+.if-reviews-wrap.if-density-compact {
+  --if-gap: 12px;
+  --if-card-pad: 14px 16px;
+  --if-list-pad: 14px 18px;
+  --if-avatar-size: 34px;
+}
+
+.if-reviews-wrap.if-density-spacious {
+  --if-gap: 28px;
+  --if-card-pad: 28px 30px;
+  --if-list-pad: 30px 34px;
+  --if-avatar-size: 48px;
+}
+
+.if-density-compact .if-reviews-header {
+  margin-bottom: 14px;
+}
+
+.if-density-compact .if-card-top {
+  margin-bottom: 6px;
+}
+
+/* Text size. */
+.if-reviews-wrap.if-text-small {
+  --if-text-scale: 0.9;
+}
+
+.if-reviews-wrap.if-text-large {
+  --if-text-scale: 1.15;
+}
+
+/* "2 reviews are not shown: 1 spam or fake, 1 duplicate." Sits on the
+   page, so it takes the page's text colour. */
+.if-reviews-withheld {
+  margin: 16px 0 0;
+  font-size: calc(13 * var(--if-px, 1px) * var(--if-text-scale, 1));
+  color: inherit;
+}
+
+/* "Imported from Google" under synced reviews. */
+.if-review-provenance {
+  margin: 8px 0 0;
+  font-size: calc(12 * var(--if-px, 1px) * var(--if-text-scale, 1));
+  color: var(--if-meta-color, #6b7280);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .if-hover-lift .if-review-card,
+  .if-hover-lift .if-review-card:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* Summary beside the reviews. The reviews keep at least 60% of the width;
+   when the summary no longer fits beside them it moves above, so narrow
+   columns and phones need no breakpoint. */
+.if-has-side-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px 40px;
+}
+
+.if-has-side-summary.if-summary-right {
+  flex-direction: row-reverse;
+}
+
+.if-has-side-summary > .if-reviews-header {
+  flex: 1 1 200px;
+  margin-bottom: 0;
+}
+
+.if-has-side-summary > .if-reviews-main {
+  flex: 999 1 0;
+  min-width: min(100%, 60%);
+}
+
+/* Summary below the reviews. */
+.if-summary-bottom > .if-reviews-header {
+  margin: 24px 0 0;
+}
+
+/* Summary alignment. */
+.if-summary-align-center .if-reviews-header,
+.if-summary-align-center .if-reviews-summary {
+  justify-content: center;
+  text-align: center;
+}
+
+.if-summary-align-end .if-reviews-header,
+.if-summary-align-end .if-reviews-summary {
+  justify-content: flex-end;
+  text-align: end;
+}
+
+/* Review card alignment. Centred puts the avatar above the name. */
+.if-align-center .if-review-card {
+  text-align: center;
+}
+
+.if-align-center .if-card-top {
+  flex-direction: column;
+  gap: 8px;
+}
+
+.if-align-center .if-review-date {
+  justify-content: center;
+}
+
+.if-align-end .if-review-card {
+  text-align: end;
+}
+
+.if-align-end .if-card-top {
+  flex-direction: row-reverse;
+}
+
+.if-align-end .if-review-date {
+  justify-content: flex-end;
+}
+
+/* Avatar shape. */
+.if-avatar-shape-rounded .if-avatar {
+  border-radius: 25%;
+}
+
+.if-avatar-shape-square .if-avatar {
+  border-radius: 0;
+}
+
+.if-avatar-shape-none .if-avatar {
+  display: none;
+}
+
+/* ------------------------------------------------------------------
+ * Windows high-contrast (forced colours): keep filled and empty stars
+ * distinguishable, since they differ only by colour.
+ * ---------------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  .if-stars {
+    forced-color-adjust: none;
+    color: GrayText;
+  }
+
+  .if-stars-fill {
+    color: CanvasText;
+  }
+
+  /* The current page is otherwise marked only by the accent background,
+     which forced colours remove. */
+  .if-pagination .page-numbers.current {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
+/* ------------------------------------------------------------------
+ * Print
+ * ---------------------------------------------------------------- */
+
+@media print {
+  .if-layout-carousel .if-cards {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .if-layout-carousel .if-review-card {
+    flex: 1 1 280px;
+    max-width: none;
+  }
+
+  .if-carousel-btn,
+  .if-show-more-wrap,
+  .if-read-more,
+  .if-text-ellipsis {
+    display: none !important;
+  }
+
+  .if-text-rest[hidden] {
+    display: inline !important;
+    content-visibility: visible;
+  }
+
+  .if-review-card {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}
