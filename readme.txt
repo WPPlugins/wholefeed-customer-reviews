@@ -3,9 +3,9 @@ Contributors: yog18r
 Donate link: https://github.com/sponsors/yog18r
 Tags: reviews, testimonials, google reviews, shortcode, star rating
 Requires at least: 6.3
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.0.0
+Stable tag: 4.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -242,6 +242,9 @@ They stay in the database unless you tick "Delete all reviews when the plugin is
 
 == Changelog ==
 
+= 4.0.1 =
+* Fixed: after the plugin was deactivated and activated again, or a site switched from the GitHub copy to the WordPress.org one, the daily Google sync was no longer scheduled. It is now put back the next time an admin page loads, if automatic sync is on.
+
 = 4.0.0 =
 Renamed to **Wholefeed Customer Reviews**, at the request of the WordPress.org plugin review team. Back up your database before updating, as for any major version.
 
@@ -431,6 +434,9 @@ Checked against Chrome's Modern Web Guidance; fixes from that review:
 * Initial release: Reviews custom post type, admin meta box, automatic initials and the `[if_reviews]` shortcode.
 
 == Upgrade Notice ==
+
+= 4.0.1 =
+Restores the daily Google sync if deactivating the plugin removed it.
 
 = 4.0.0 =
 Renamed to Wholefeed Customer Reviews. Your reviews, settings and Google connection move across automatically and existing shortcodes and blocks keep working. Back up your database first.
